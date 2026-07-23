@@ -13,6 +13,7 @@
     "@arcjet/next": "^1.0.0-alpha.28",
     "@arcjet/redact": "^1.0.0-alpha.28",
     "@clerk/nextjs": "^6.3.1",
+    "@google/genai": "^2.13.0",
     "@hookform/resolvers": "^3.9.1",
     "@prisma/client": "^5.22.0",
     "@radix-ui/react-accordion": "^1.2.1",

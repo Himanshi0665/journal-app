@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+// import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useForm, Controller } from "react-hook-form";
@@ -15,7 +16,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import useFetch from "@/hooks/use-fetch";
-import { Loader2 } from "lucide-react";
+// import { Loader2 } from "lucide-react";
+import { Loader2, Mic } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   createJournalEntry,
@@ -40,6 +42,10 @@ export default function JournalEntryPage() {
   const editId = searchParams.get("edit");
   const [isCollectionDialogOpen, setIsCollectionDialogOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const mediaRecorderRef = useRef(null);
+  const streamRef = useRef(null);
+  const audioChunksRef = useRef([]);
 
   // Fetch Hooks
   const {
@@ -252,6 +258,69 @@ export default function JournalEntryPage() {
           <label className="text-sm font-medium">
             {getMoodById(getValues("mood"))?.prompt ?? "Write your thoughts..."}
           </label>
+          <div className="mb-3">
+            <button
+              type="button"
+              onClick={async () => {
+                if (!isRecording) {
+                  const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: true,
+                  });
+
+                  streamRef.current = stream;
+
+                  const mediaRecorder = new MediaRecorder(stream);
+
+                  mediaRecorderRef.current = mediaRecorder;
+                  mediaRecorder.ondataavailable = (event) => {
+                    audioChunksRef.current.push(event.data);
+                  };
+
+                  mediaRecorder.onstop = async () => {
+                    const audioBlob = new Blob(audioChunksRef.current, {
+                      type: "audio/webm",
+                    });
+
+                    const response = await fetch("/api/transcribe", {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "audio/webm",
+                      },
+                      body: audioBlob,
+                    });
+
+                    const data = await response.json();
+
+                    const currentContent = getValues("content");
+                    setValue(
+                      "content",
+                      currentContent
+                        ? `${currentContent}\n\n${data.transcript}`
+                        : data.transcript,
+                      { shouldDirty: true }
+                    );
+                    console.log(data);
+                  };
+
+                  audioChunksRef.current = [];
+
+                  mediaRecorder.start();
+
+                  setIsRecording(true);
+                } else {
+                  mediaRecorderRef.current.stop();
+
+                  streamRef.current.getTracks().forEach((track) => track.stop());
+
+                  setIsRecording(false);
+                }
+              }}
+              className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium transition hover:bg-gray-100"
+            >
+              <Mic className="h-4 w-4" />
+              {isRecording ? "🔴 Recording..." : "Voice Journal"}
+            </button>
+          </div>
           <Controller
             name="content"
             control={control}
