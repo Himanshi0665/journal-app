@@ -24,7 +24,7 @@ async function Header() {
         </Link>
         <div className="flex items-center gap-4">
           <SignedIn>
-            <Link href="/collection">
+            <Link href="/dashboard#collections">
               <Button variant="outline" className="flex items-center gap-2">
                 <FolderOpen size={18} />
                 <span className="hidden md:inline">Collections</span>
