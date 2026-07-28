@@ -9,7 +9,7 @@ const EntryCard = ({ entry }) => {
       <Card className="hover:shadow-md transition-shadow">
         <CardContent className="p-6">
           <div className="flex items-start justify-between">
-            <div className="space-y-2">
+            <div className="space-y-2 flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <span className="text-2xl">{entry.moodData.emoji}</span>
                 <h3 className="font-semibold text-lg">{entry.title}</h3>
@@ -19,7 +19,7 @@ const EntryCard = ({ entry }) => {
                 dangerouslySetInnerHTML={{ __html: entry.content }}
               />
             </div>
-            <time className="text-sm text-gray-500">
+            <time className="shrink-0 whitespace-nowrap text-sm text-gray-500 ml-4">
               {format(new Date(entry.createdAt), "MMM d, yyyy")}
             </time>
           </div>
